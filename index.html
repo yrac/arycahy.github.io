@@ -15,6 +15,7 @@
     <nav aria-label="Main navigation">
       <a href="index.html#projects">Projects</a>
       <a href="#timeline">Timeline</a>
+      <a href="#github-activity">Activity</a>
       <a href="index.html#about">About</a>
       <a href="index.html#contact">Contact</a>
     </nav>
@@ -57,7 +58,42 @@
     </article>
     </div>
   </section>
-  <section id="timeline" class="section" aria-labelledby="timeline-title"><h2 id="timeline-title">Project timeline</h2><p>A selection of my engineering and software projects, from early electronics experiments to automotive systems and developer tools. Entries follow repository registry order; exact start dates are not verified. Private projects are described without source links.</p><ol class="repo-timeline"><li><div class="repo-meta">Electronics · Public</div><h3><a href="https://github.com/yrac/AlalogSwitchLamp">AlalogSwitchLamp</a></h3><p>An early exploration of electronic lamp switching and control.</p></li><li><div class="repo-meta">Embedded systems · Public</div><h3><a href="https://github.com/yrac/esp8266core">esp8266core</a></h3><p>An ESP8266-focused repository exploring the foundations of connected microcontroller projects.</p></li><li><div class="repo-meta">Integration · Private</div><h3>EspayScootPOC</h3><p>A proof of concept exploring payment and travel-system integration.</p></li><li><div class="repo-meta">Software architecture · Private</div><h3>Citilink.Microservices</h3><p>An empty repository reserved for a microservices experiment.</p></li><li><div class="repo-meta">Automotive · Public</div><h3><a href="https://github.com/yrac/CarClimateControl">CarClimateControl</a></h3><p>Arduino-based AC control with evaporator temperature sensing, a digital display and Speeduino compressor permission.</p></li><li><div class="repo-meta">Experiment · Private</div><h3>TestPolicy</h3><p>A policy-related experiment; its implementation scope is not yet documented.</p></li><li><div class="repo-meta">Automotive · Public</div><h3><a href="https://github.com/yrac/Carvionics">Carvionics</a></h3><p>An aircraft-inspired TFT instrument display for passive Speeduino engine telemetry.</p></li><li><div class="repo-meta">Developer tools · Private</div><h3>PostgreeComparer</h3><p>A browser-based PostgreSQL schema comparison and synchronization tool.</p></li><li><div class="repo-meta">Automotive · Private</div><h3>tune-agent</h3><p>A reserved repository for an ECU tuning assistant; no implementation is currently listed.</p></li><li><div class="repo-meta">Automotive · Private</div><h3>speeduino-agent</h3><p>An early Speeduino data analysis and tuning-assistance project.</p></li><li><div class="repo-meta">Productivity · Private</div><h3>goodday-panel</h3><p>A read-only dashboard for reviewing GoodDay tasks and time tracking.</p></li><li><div class="repo-meta">Developer workflow · Private</div><h3>WorkspacePortal</h3><p>A locally hosted application that brings project documentation, configuration references and session handover shortcuts into one dashboard.</p></li><li><div class="repo-meta">Automotive · Private</div><h3>SentraSpeeduino</h3><p>A repository scaffold for the Nissan Sentra standalone ECU project.</p></li><li><div class="repo-meta">Automotive · Private</div><h3>NissanSentraSetting</h3><p>A working collection of engine calibration revisions and diagnostic logs for the B13.</p></li><li><div class="repo-meta">Agent tooling · Private</div><h3>LiveAgentCoordinationMedia</h3><p>A shared local room for CLI agents to coordinate work, exchange messages and retain session transcripts.</p></li><li><div class="repo-meta">Productivity · Private</div><h3>NotificationHub</h3><p>PushHook relays task updates from GoodDay to Telegram, reducing the need to check a separate dashboard.</p></li><li><div class="repo-meta">Experiments · Private</div><h3>OtherApps</h3><p>A collection of miscellaneous application experiments; individual scope remains unverified.</p></li><li><div class="repo-meta">Agent tooling · Private</div><h3>xagent-hq</h3><p>An early Windows-based agent workspace that delegates cross-repository tasks to isolated child agents.</p></li><li><div class="repo-meta">Android · Private</div><h3>SmartWakeUp</h3><p>An exploration of smarter wake-up timing and sleep inertia; repository implementation remains unverified.</p></li></ol><p><a href="https://kinematiklab.github.io/">Automotive project journal at KinematikLab ↗</a></p></section>
+  <section id="timeline" class="section" aria-labelledby="timeline-title"><h2 id="timeline-title">Project timeline</h2>
+<p>Selected projects, ordered by the earliest year in their recorded Git history. The B13 build appears separately because its start date is still being checked.</p>
+<ol class="repo-timeline">
+  <li>
+    <div class="repo-meta"><time datetime="2026">2026</time> · Android · Prototype</div>
+    <h3><a href="projects/labelprint/">LabelPrint</a></h3>
+    <p>I built an Android app to prepare and print labels on CPCL and ESC/POS printers. It checks document identity before printing so repeated copies can be spotted even when the input has changed format.</p>
+  </li>
+  <li>
+    <div class="repo-meta"><time datetime="2026">2026</time> · Android · Prototype</div>
+    <h3>Smart Wake-Up</h3>
+    <p>An early Android project exploring a dedicated wake-up experience. The current prototype establishes the app and its first screen.</p>
+  </li>
+  <li>
+    <div class="repo-meta"><time datetime="2025">2025</time> · Automotive electronics</div>
+    <h3><a href="https://github.com/yrac/Carvionics">Carvionics</a></h3>
+    <p>I built an engine display that reads Speeduino serial data and turns it into a dashboard I can glance at. The firmware handles serial synchronization, telemetry decoding and screen updates.</p>
+  </li>
+  <li>
+    <div class="repo-meta"><time datetime="2025">2025</time> · Automotive electronics</div>
+    <h3><a href="https://github.com/yrac/CarClimateControl">Car Climate Control</a></h3>
+    <p>I built a controller for the car’s air conditioning. The firmware reads temperature, manages the fan and compressor, and provides a local control interface. The repository includes the circuit schematic.</p>
+  </li>
+  <li>
+    <div class="repo-meta">Date unverified · Engine management</div>
+    <h3><a href="projects/nissan-b13/">Nissan B13 Speeduino Conversion</a></h3>
+    <p>The B13 build documents the move to a standalone ECU, including a modular wiring harness and a custom crank trigger wheel. The build notes follow the wiring and synchronization problems that shaped the conversion.</p>
+  </li>
+</ol><p><a href="https://kinematiklab.github.io/">Automotive project journal at KinematikLab ↗</a></p></section>
+  <section id="github-activity" data-feed="https://raw.githubusercontent.com/yrac/arycahy.github.io/activity-feed/activity.json" class="section" aria-labelledby="github-activity-title">
+    <h2 id="github-activity-title">GitHub activity</h2>
+    <p id="github-activity-status" role="status"></p>
+    <ol id="github-activity-list" class="repo-timeline"></ol>
+    <p><a href="https://github.com/yrac">View my public GitHub profile</a></p>
+  </section>
+  <script src="assets/github-activity.js" defer></script>
   <section id="about" class="section info" aria-labelledby="about-title">
     <h2 id="about-title">About</h2>
     <p>I’m a software developer who spends part of my free time working on cars. I enjoy figuring out why something behaves the way it does, whether I’m tracing a bug in an app or diagnosing a fault in a wiring harness.</p>
