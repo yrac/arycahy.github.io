@@ -307,6 +307,7 @@ themeButton.addEventListener("click", () => {
   let frame = 0;
   function update() {
     frame = 0;
+    if (document.documentElement.dataset.anchorScroll) return;
     const edge = header.getBoundingClientRect().bottom + 44;
     const visible = links.filter(item => item.section.getBoundingClientRect().top <= edge);
     const active = (window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2) ? links.at(-1) : visible.sort((a,b) => b.section.getBoundingClientRect().top - a.section.getBoundingClientRect().top)[0];
@@ -315,7 +316,8 @@ themeButton.addEventListener("click", () => {
       else item.link.removeAttribute("aria-current");
     }
   }
-  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+  function schedule() { if (!frame && !document.documentElement.dataset.anchorScroll) frame = requestAnimationFrame(update); }
+  window.addEventListener("portfolio-anchor-settled", schedule);
   window.addEventListener("scroll", schedule, { passive:true });
   window.addEventListener("resize", schedule);
   schedule();
@@ -337,7 +339,7 @@ themeButton.addEventListener("click", () => {
     for (const {target,isIntersecting} of entries) {
       if (!isIntersecting) continue;
       observer.unobserve(target);
-      if (target.matches(":target, :focus-within")) continue;
+      if (root.dataset.anchorScroll || target.matches(":target, :focus-within")) continue;
       target.classList.add("scroll-enter");
       target.addEventListener("animationend", () => target.classList.remove("scroll-enter"), {once:true});
     }
@@ -356,25 +358,67 @@ themeButton.addEventListener("click", () => {
 </script>
 <script>
 (() => {
+  const root = document.documentElement;
   const header = document.querySelector("body > header");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const toggle = document.getElementById("scroll-toggle");
-  let smooth = !motion.matches;
-  const reflect = () => toggle.setAttribute("aria-pressed",String(smooth));
+  const preference = matchMedia("(prefers-reduced-motion: reduce)");
+  let userChoice = null;
+  let pending = null;
+  let idleTimer;
+  let failSafe;
+  let overrideFrame = 0;
+  const smooth = () => userChoice ?? !preference.matches;
+  const reflect = () => toggle.setAttribute("aria-pressed", String(smooth()));
   toggle.hidden = false;
   reflect();
-  toggle.addEventListener("click",() => {smooth=!smooth;reflect();});
-  const limit = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
-  const offset = () => header.getBoundingClientRect().height + 12;
-  let frame = 0;
-  function cancel() {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
+  preference.addEventListener("change", reflect);
+  toggle.addEventListener("click", () => {
+    userChoice = !smooth();
+    reflect();
+    if (!smooth()) cancel();
+  });
+
+  function clear() {
+    clearTimeout(idleTimer);
+    clearTimeout(failSafe);
+    if (overrideFrame) cancelAnimationFrame(overrideFrame);
+    overrideFrame = 0;
+    pending = null;
+    delete root.dataset.anchorScroll;
+    window.dispatchEvent(new Event("portfolio-anchor-settled"));
   }
-  addEventListener("wheel", cancel, {passive:true});
-  addEventListener("touchstart", cancel, {passive:true});
-  addEventListener("popstate", cancel);
-  addEventListener("keydown", event => {
+  function cancel() {
+    if (!pending) return;
+    window.scrollTo({ top: window.scrollY, behavior: "instant" });
+    clear();
+  }
+  function arrive(target, hash) {
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.setAttribute("data-anchor-focus", "");
+    target.focus({ preventScroll: true });
+    try {
+      if (location.hash !== hash) history.pushState(null, "", hash);
+    } catch {}
+  }
+  function settle() {
+    if (!pending) return;
+    const { target, hash, top } = pending;
+    const reached = Math.abs(window.scrollY - top) <= 3;
+    clear();
+    if (reached) arrive(target, hash);
+  }
+  window.addEventListener("scrollend", () => {
+    if (pending && !overrideFrame && Math.abs(window.scrollY - pending.top) <= 3) settle();
+  });
+  window.addEventListener("scroll", () => {
+    if (!pending || overrideFrame) return;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(settle, 150);
+  }, { passive: true });
+  window.addEventListener("wheel", cancel, { passive: true });
+  window.addEventListener("touchstart", cancel, { passive: true });
+  window.addEventListener("popstate", cancel);
+  window.addEventListener("keydown", event => {
     if (["Tab","Escape","PageUp","PageDown","Home","End","ArrowUp","ArrowDown"," "].includes(event.key)) cancel();
   });
   document.addEventListener("click", event => {
@@ -384,27 +428,36 @@ themeButton.addEventListener("click", () => {
     if (!target) return;
     event.preventDefault();
     cancel();
-    const from = scrollY;
-    const targetY = Math.min(limit(), Math.max(0, from + target.getBoundingClientRect().top - offset()));
-
-    const finish = () => {
-      scrollTo({top:targetY,behavior:"instant"});
-      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex","-1");
-      target.setAttribute("data-anchor-focus","");
-      target.focus({preventScroll:true});
-      try { if (location.hash !== link.hash) history.pushState(null,"",link.hash); } catch {}
-    };
-    if (!smooth || Math.abs(targetY-from)<2) { finish(); return; }
-    const start = performance.now();
-    const duration = Math.min(1050,Math.max(580,Math.abs(targetY-from)*.72));
+    const start = window.scrollY;
+    const desired = start + target.getBoundingClientRect().top - header.getBoundingClientRect().height - 12;
+    const top = Math.min(Math.max(0, root.scrollHeight - window.innerHeight), Math.max(0, Math.round(desired)));
+    if (!smooth() || Math.abs(top - start) <= 3) {
+      window.scrollTo({ top, behavior: "instant" });
+      arrive(target, link.hash);
+      return;
+    }
+    pending = { target, hash: link.hash, top };
+    root.dataset.anchorScroll = "pending";
+    failSafe = setTimeout(settle, 1800);
+    if (!preference.matches) {
+      window.scrollTo({ top, behavior: "smooth" });
+      return;
+    }
+    // The explicit opt-in needs a fallback when the browser suppresses native motion.
+    const duration = Math.min(900, Math.max(420, Math.abs(top - start) * .55));
+    const started = performance.now();
     const step = now => {
-      const t = Math.min(1,(now-start)/duration);
-      const ease = t < .5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
-      scrollTo({top:from+(targetY-from)*ease,behavior:"instant"});
-      if (t<1) frame=requestAnimationFrame(step);
-      else {frame=0;finish();}
+      if (!pending) return;
+      const progress = Math.min(1, (now - started) / duration);
+      const eased = progress * progress * (3 - 2 * progress);
+      window.scrollTo({ top: start + (top - start) * eased, behavior: "instant" });
+      if (progress < 1) overrideFrame = requestAnimationFrame(step);
+      else {
+        overrideFrame = 0;
+        settle();
+      }
     };
-    frame=requestAnimationFrame(step);
+    overrideFrame = requestAnimationFrame(step);
   });
 })();
 </script>
